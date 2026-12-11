@@ -4,7 +4,7 @@ Loads environment variables from a .env file (or system environment).
 Provides a singleton ``CONFIG`` instance for easy import.
 """
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Tuple
 
@@ -14,18 +14,28 @@ from dotenv import load_dotenv
 project_root = Path(__file__).resolve().parents[1]
 load_dotenv(project_root / '.env')
 
+def _normalize_sync_db_url(url: str) -> str:
+    if url.startswith("postgresql+psycopg://"):
+        return url.replace("postgresql+psycopg://", "postgresql+psycopg2://", 1)
+    if url.startswith("postgresql+asyncpg://"):
+        return url.replace("postgresql+asyncpg://", "postgresql+psycopg2://", 1)
+    return url
+
+
 @dataclass
 class Config:
     # Database connection URL for SQLAlchemy
-    db_url: str = os.getenv(
-        "DATABASE_URL",
-        "postgresql+psycopg2://medicore_user:medicore_password@localhost:5432/medicore",
+    db_url: str = _normalize_sync_db_url(
+        os.getenv(
+            "DATABASE_URL",
+            "postgresql+psycopg2://medicore_user:medicore_password@localhost:5432/medicore",
+        )
     )
     # Directory where source CSV/JSON files are stored
     data_dir: Path = Path(os.getenv("ETL_DATA_DIR", project_root / "data" / "source"))
     # Mapping of entity name to (filename, format)
     # CSV for large tabular data; JSON for selected entities (providers, appointments)
-    file_map: Dict[str, Tuple[str, str]] = {
+    file_map: Dict[str, Tuple[str, str]] = field(default_factory=lambda: {
         "patients": ("patients.csv", "csv"),
         "providers": ("providers.json", "json"),
         "departments": ("departments.csv", "csv"),
@@ -36,7 +46,7 @@ class Config:
         "prescriptions": ("prescriptions.csv", "csv"),
         "invoices": ("invoices.csv", "csv"),
         "payments": ("payments.csv", "csv"),
-    }
+    })
     # Batch size for bulk inserts (default 5000, configurable)
     batch_size: int = int(os.getenv("ETL_BATCH_SIZE", "5000"))
     # Logging configuration

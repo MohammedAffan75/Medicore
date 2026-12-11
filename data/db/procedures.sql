@@ -13,6 +13,7 @@ CREATE OR REPLACE PROCEDURE schedule_appointment(
     p_reason TEXT
 )
 LANGUAGE plpgsql
+SET search_path = healthcare, public
 AS $$
 BEGIN
     -- Check if end time is after start time
@@ -43,6 +44,7 @@ CREATE OR REPLACE PROCEDURE process_payment(
     p_reference_number VARCHAR
 )
 LANGUAGE plpgsql
+SET search_path = healthcare, public
 AS $$
 DECLARE
     v_total_amount NUMERIC;

@@ -1,0 +1,1 @@
+"""MediCore FastAPI backend package."""

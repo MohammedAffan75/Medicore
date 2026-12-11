@@ -67,16 +67,20 @@ def validate_entity(df: pd.DataFrame, entity: str) -> Tuple[pd.DataFrame, List[s
     Returns cleaned DataFrame and accumulated error messages.
     """
     errors: List[str] = []
-    # 1. Required fields
-    df, req_err = _check_required(df, entity)
+    # 1. Required fields (evaluate against full input so all errors are surfaced)
+    req_df, req_err = _check_required(df, entity)
     errors.extend(req_err)
-    # 2. Duplicate detection – callers provide natural key list via config
-    # (skip here; handled in pipeline when key list known)
-    # 3. Date validation – infer columns ending with '_date' or '_datetime'
-    date_cols = [c for c in df.columns if c.endswith("_date") or c.endswith("_datetime")]
-    date_err = validate_dates(df, date_cols)
+    # 2. Date validation – infer columns ending with '_date', '_datetime', or named 'dob'/'date_of_birth'
+    date_cols = [
+        c for c in df.columns
+        if c.endswith("_date") or c.endswith("_datetime") or c in {"dob", "date_of_birth", "hire_date"}
+    ]
+    date_df = df.copy()
+    date_err = validate_dates(date_df, date_cols) if date_cols else []
     errors.extend(date_err)
-    return df, errors
+    # Keep rows that passed both required and date checks
+    valid_index = req_df.index.intersection(date_df.index)
+    return df.loc[valid_index].copy(), errors
 
 # Export symbols for import elsewhere
 __all__ = ["validate_entity", "detect_duplicates", "validate_dates"]

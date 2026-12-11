@@ -32,7 +32,7 @@ BEGIN
         WHERE i.patient_id = p_patient_id
     );
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = healthcare, public;
 
 
 -- 3. Function to check if a provider is available for a given time slot
@@ -59,4 +59,4 @@ BEGIN
       
     RETURN conflict_count = 0;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = healthcare, public;

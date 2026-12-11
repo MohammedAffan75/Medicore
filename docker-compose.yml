@@ -12,6 +12,29 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./backend/sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./data/db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./backend/sql/02_provider_availability_search_path.sql:/docker-entrypoint-initdb.d/03_provider_availability_search_path.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medicore_user -d medicore"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: medicore_api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://medicore_user:medicore_password@postgres:5432/medicore
+      ALLOW_SQLITE_FALLBACK: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

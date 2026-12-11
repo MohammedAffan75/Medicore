@@ -20,7 +20,7 @@ BEGIN
     
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = healthcare, public;
 
 CREATE TRIGGER trg_update_invoice_status
 AFTER INSERT OR UPDATE ON payments
@@ -37,7 +37,7 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = healthcare, public;
 
 CREATE TRIGGER trg_prevent_double_booking
 BEFORE INSERT ON appointments
@@ -65,7 +65,7 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = healthcare, public;
 
 CREATE TRIGGER trg_audit_patient_updates
 BEFORE UPDATE ON patients

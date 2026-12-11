@@ -181,33 +181,103 @@ All SQL scripts reside under [`data/db/`](file:///c:/Users/MOHAMMED%20AFFAN/OneD
 
 ## 🚀 Execution & Setup Instructions
 
-When Docker Desktop is launched, initialize the container and load the database with the following steps:
+The quickest way to start PostgreSQL and the backend is:
 
-### 1. Start the PostgreSQL Container
 ```powershell
-docker compose up -d
+docker compose up --build -d
 ```
 
-### 2. Execute SQL Scripts in Sequence
+Compose initializes the database schema and seed data on the first startup. Start the React frontend separately as described in [Run the Full Stack](#run-the-full-stack). To stop the containers, run `docker compose down`.
+
+If you already have a PostgreSQL container with an existing data volume, apply the provider scheduling fix once:
+
 ```powershell
-# Execute core DDL & schema
-docker exec -i medicore_db psql -U medicore_user -d medicore -f /dev/stdin < data/db/schema.sql
-docker exec -i medicore_db psql -U medicore_user -d medicore -f /dev/stdin < data/db/tables.sql
-docker exec -i medicore_db psql -U medicore_user -d medicore -f /dev/stdin < data/db/constraints.sql
-docker exec -i medicore_db psql -U medicore_user -d medicore -f /dev/stdin < data/db/indexes.sql
-
-# Install functions, procedures, triggers, views
-docker exec -i medicore_db psql -U medicore_user -d medicore -f /dev/stdin < data/db/functions.sql
-docker exec -i medicore_db psql -U medicore_user -d medicore -f /dev/stdin < data/db/procedures.sql
-docker exec -i medicore_db psql -U medicore_user -d medicore -f /dev/stdin < data/db/triggers.sql
-docker exec -i medicore_db psql -U medicore_user -d medicore -f /dev/stdin < data/db/views.sql
-
-# Seed data
-docker exec -i medicore_db psql -U medicore_user -d medicore -f /dev/stdin < data/db/seed.sql
+Get-Content -Raw backend/sql/02_provider_availability_search_path.sql | docker exec -i medicore_db psql -U medicore_user -d medicore
 ```
 
-### 3. Re-generating Data (Optional)
 To regenerate fresh synthetic data with custom batch sizes:
 ```powershell
 python data/scripts/generate_seed_data.py
 ```
+
+---
+
+## ⚡ Full-Stack Application (FastAPI + Modern React Frontend)
+
+### Backend API (`backend/app/`)
+- **FastAPI + Async SQLAlchemy 2.0**: Serves `/api/v1` endpoints for Patients (with 360° clinical profiles & audit trail), Scheduling & Provider Availability, Clinical Encounters & Prescriptions, Billing & Payment Settlement, ETL Preview Validation, and Analytical Reports.
+- **PostgreSQL Primary + Automatic Local Preview**: Uses PostgreSQL (`healthcare` schema) when available; automatically seeds and runs against a local SQLite database (`data/medicore_local.db`) from `data/db/seed.sql` when Postgres is offline.
+
+### Frontend (`frontend/`)
+- **Modern Light Clinical UI**: Built with React, TypeScript, Vite, Lucide icons, and custom interactive SVG visualizations (`Overview`, `Patients & 360°`, `Scheduling & Capacity`, `Clinical & Pharmacy`, `Revenue & Billing`, `Schema & ETL Ops`).
+
+### Run the Full Stack
+
+Prerequisites: Python 3.12, Node.js 18 or newer, and Docker Desktop with Docker Compose.
+
+#### Option 1: Docker PostgreSQL and API + local frontend
+
+From the project root, start PostgreSQL and the API:
+
+```powershell
+docker compose up --build -d
+```
+
+In another PowerShell terminal, start the frontend:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the frontend at `http://localhost:5173` and the API docs at `http://localhost:8000/docs`.
+
+Stop the containers from the project root:
+
+```powershell
+docker compose down
+```
+
+PostgreSQL runs its initialization scripts only when its data volume is first created.
+
+#### Option 2: Run the backend locally (SQLite fallback)
+
+From the project root, create a virtual environment and install the Python dependencies:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Start the backend:
+
+```powershell
+python -m uvicorn backend.app.main:app --reload --port 8000
+```
+
+If PostgreSQL is unavailable, the backend uses a local SQLite database by default. In another terminal, start the frontend:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+#### Build and tests
+
+From the project root, run the tests:
+
+```powershell
+python -m pytest -v
+```
+
+To build the frontend bundle:
+
+```powershell
+cd frontend
+npm ci
+npm run build
+```
+The backend serves the built frontend on port `8000`.

@@ -1,7 +1,9 @@
+import csv
 import random
+from pathlib import Path
 from faker import Faker
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, date, timedelta
 
 fake = Faker()
 Faker.seed(42)
@@ -105,6 +107,10 @@ MEDICATIONS = [
 def escape_sql(value):
     if value is None:
         return "NULL"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (datetime, date)):
+        return f"'{value.isoformat()}'"
     if isinstance(value, str):
         return f"'{value.replace(chr(39), chr(39)+chr(39))}'"
     return str(value)
@@ -122,33 +128,65 @@ def generate():
 
         print("Generating Providers...")
         provider_ids = []
+        raw_providers = []
+        dept_names = {dep_id: name for dep_id, (name, _, _) in zip(department_ids, DEPARTMENTS)}
         for _ in range(NUM_PROVIDERS):
             prov_id = str(uuid.uuid4())
             provider_ids.append(prov_id)
             dep_id = random.choice(department_ids)
-            f.write(f"INSERT INTO providers (id, first_name, last_name, specialty, department_id, email, phone, hire_date) VALUES ({escape_sql(prov_id)}, {escape_sql(fake.first_name())}, {escape_sql(fake.last_name())}, {escape_sql(fake.job())}, {escape_sql(dep_id)}, {escape_sql(fake.unique.company_email())}, {escape_sql(fake.phone_number()[:20])}, {escape_sql(fake.date_between(start_date='-10y', end_date='today'))});\n")
+            p_first = fake.first_name()
+            p_last = fake.last_name()
+            p_spec = fake.job()
+            p_email = fake.unique.company_email()
+            p_phone = fake.phone_number()[:20]
+            p_hire = fake.date_between(start_date='-10y', end_date='today')
+            raw_providers.append([prov_id, p_first, p_last, p_spec, dep_id, dept_names[dep_id], p_email, p_phone, p_hire.isoformat()])
+            f.write(f"INSERT INTO providers (id, first_name, last_name, specialty, department_id, email, phone, hire_date) VALUES ({escape_sql(prov_id)}, {escape_sql(p_first)}, {escape_sql(p_last)}, {escape_sql(p_spec)}, {escape_sql(dep_id)}, {escape_sql(p_email)}, {escape_sql(p_phone)}, {escape_sql(p_hire)});\n")
+
+        with open('data/raw_providers.csv', 'w', newline='', encoding='utf-8') as pf:
+            writer = csv.writer(pf)
+            writer.writerow(["id", "first_name", "last_name", "specialty", "department_id", "department_name", "email", "phone", "hire_date"])
+            writer.writerows(raw_providers)
 
         print("Generating Patients...")
         patient_ids = []
-        f.write("INSERT INTO patients (id, first_name, last_name, dob, gender, blood_type, phone, email, address) VALUES \n")
+        raw_patients = []
         patient_values = []
         for i in range(NUM_PATIENTS):
             pat_id = str(uuid.uuid4())
             patient_ids.append(pat_id)
             blood_types = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
             gender = random.choice(["Male", "Female", "Other"])
-            val = f"({escape_sql(pat_id)}, {escape_sql(fake.first_name())}, {escape_sql(fake.last_name())}, {escape_sql(fake.date_of_birth(minimum_age=0, maximum_age=100))}, {escape_sql(gender)}, {escape_sql(random.choice(blood_types))}, {escape_sql(fake.phone_number()[:20])}, {escape_sql(fake.unique.email())}, {escape_sql(fake.address().replace(chr(10), ', '))})"
+            first_n = fake.first_name()
+            last_n = fake.last_name()
+            dob = fake.date_of_birth(minimum_age=0, maximum_age=100)
+            btype = random.choice(blood_types)
+            phone = fake.phone_number()[:20]
+            email = fake.unique.email()
+            addr = fake.address().replace(chr(10), ', ')
+            if i < 500:
+                raw_patients.append([pat_id, first_n, last_n, dob.isoformat(), gender, btype, phone, email, addr])
+            val = f"({escape_sql(pat_id)}, {escape_sql(first_n)}, {escape_sql(last_n)}, {escape_sql(dob)}, {escape_sql(gender)}, {escape_sql(btype)}, {escape_sql(phone)}, {escape_sql(email)}, {escape_sql(addr)})"
             patient_values.append(val)
-            if len(patient_values) == 1000:
-                f.write(",\n".join(patient_values) + ";\nINSERT INTO patients (id, first_name, last_name, dob, gender, blood_type, phone, email, address) VALUES \n")
-                patient_values = []
-        
-        if patient_values:
-            f.write(",\n".join(patient_values) + ";\n")
-        else:
-            # truncate the last INSERT INTO if empty
-            f.seek(f.tell() - 110)
-            f.truncate()
+
+        with open('data/raw_patients.csv', 'w', newline='', encoding='utf-8') as patf:
+            writer = csv.writer(patf)
+            writer.writerow(["id", "first_name", "last_name", "dob", "gender", "blood_type", "phone", "email", "address"])
+            writer.writerows(raw_patients)
+
+        def write_batches(table, cols, vals, chunk_size=1000):
+            if not vals:
+                return
+            f.write(f"INSERT INTO {table} ({cols}) VALUES \n")
+            for i in range(0, len(vals), chunk_size):
+                chunk = vals[i:i+chunk_size]
+                f.write(",\n".join(chunk))
+                if i + chunk_size < len(vals):
+                    f.write(f";\nINSERT INTO {table} ({cols}) VALUES \n")
+                else:
+                    f.write(";\n")
+
+        write_batches("patients", "id, first_name, last_name, dob, gender, blood_type, phone, email, address", patient_values)
 
         print("Generating Diagnoses...")
         for code, desc, cat in DIAGNOSES:
@@ -233,17 +271,6 @@ def generate():
 
         if appointment_vals:
             f.write(",\n".join(appointment_vals) + ";\n")
-            
-        def write_batches(table, cols, vals, chunk_size=1000):
-            if not vals: return
-            f.write(f"INSERT INTO {table} ({cols}) VALUES \n")
-            for i in range(0, len(vals), chunk_size):
-                chunk = vals[i:i+chunk_size]
-                f.write(",\n".join(chunk))
-                if i + chunk_size < len(vals):
-                    f.write(f";\nINSERT INTO {table} ({cols}) VALUES \n")
-                else:
-                    f.write(";\n")
 
         print("Writing encounters...")
         write_batches("encounters", "id, appointment_id, patient_id, provider_id, encounter_date, notes", encounter_vals)

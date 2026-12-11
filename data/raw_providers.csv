@@ -1,0 +1,26 @@
+id,first_name,last_name,specialty,department_id,department_name,email,phone,hire_date
+989df00e-330a-4033-9d08-16642eda729f,Danielle,Johnson,Haematologist,c6c827b4-c140-49e5-ad75-0b644ee601b8,Neurology,jeffreydoyle@yang.com,8135389083,2024-08-01
+352bb180-5755-4b74-9aa6-899a122e1e48,Bridget,Pacheco,Accounting technician,c1e12245-0efa-4f5c-84f6-787bdaacdfeb,Cardiology,helenpeterson@lewis.com,361-855-9407,2018-04-13
+3a5a510a-e7d2-4bb6-92ef-8b68dba4cf8c,Andrea,Calderon,Water engineer,3370b924-56bf-4b54-ba94-98d40d6f43fb,Orthopedics,barbara10@perez.com,664-375-2553,2019-11-08
+1ca62b1c-0996-4eea-9b1e-e53fb187cf72,Amanda,Sanchez,"Psychologist, counselling",8ced44f6-f569-4f65-9897-1e65bd1693cb,Oncology,onelson@hawkins.com,505.964.1395,2023-09-03
+3c8f5cfa-e53d-47a2-a7a7-7ac586d00580,Nicole,Day,Customer service manager,8ced44f6-f569-4f65-9897-1e65bd1693cb,Oncology,donald88@burgess-patterson.org,(353)828-7101x2269,2023-06-08
+d247cbe3-e6d2-44a7-b754-473a477ec351,Caitlin,Mcdonald,Food technologist,757aa54d-be34-4651-a0b2-f95e4085e410,Pediatrics,frazierdanny@potter.com,(727)404-8281x48932,2026-02-12
+ea2bc2eb-5347-4d72-b0b0-34d3674e9e6b,Stephanie,Nielsen,Academic librarian,c6c827b4-c140-49e5-ad75-0b644ee601b8,Neurology,tracy15@allen-allen.org,417-618-2278,2025-12-01
+b87d4ce8-cd38-4df8-8e81-580d240ade31,Monique,Henderson,"Engineer, mining",23885cf1-2437-44df-97c5-2c14d5cf5f88,Emergency,jenniferross@santos.com,531.250.9839,2018-02-24
+7a6c8d4d-23a4-443b-b137-3ca66d202d6a,Jean,Brown,Broadcast journalist,c6c827b4-c140-49e5-ad75-0b644ee601b8,Neurology,heathchad@ramirez.com,+1-329-397-3763,2024-04-10
+6772dd3b-7a44-48c1-958d-100144057a69,Michael,Jenkins,Audiological scientist,5ebe9012-0e9b-4e91-a03d-47b4d1903186,Radiology,brownjessica@wright.net,226.324.7317x810,2020-12-17
+93db8fa5-2bb9-4669-92a3-7b9272bd8c89,Gabriel,Tucker,"Engineer, production",8d41d360-1931-4dd9-9399-4f7522e1af6e,Dermatology,kbarrera@smith-myers.info,268-272-3430x9805,2026-11-17
+5a5feedb-1c61-42a6-8941-dbe17774d9a4,Thomas,Calhoun,Set designer,c1e12245-0efa-4f5c-84f6-787bdaacdfeb,Cardiology,brianromero@jones.com,(719)639-9091x6998,2020-06-01
+b42067a4-2a59-4931-8e6e-e45e4076b967,Elizabeth,Edwards,Geochemist,c1e12245-0efa-4f5c-84f6-787bdaacdfeb,Cardiology,panderson@bryant-hickman.com,6794911838,2022-11-17
+4fadc229-08f1-4934-b786-06c8f593600f,Nicole,Suarez,Merchant navy officer,c6c827b4-c140-49e5-ad75-0b644ee601b8,Neurology,eric84@riggs.net,512-641-1824x4935,2025-07-16
+96f79c0b-4071-4fa0-8043-665567f9c490,Tracy,Whitehead,Arts development officer,8ced44f6-f569-4f65-9897-1e65bd1693cb,Oncology,waltersmaria@smith.com,(278)768-0112,2026-11-07
+0458922d-116d-4608-80a8-3abe410f9796,Angela,Jordan,Architectural technologist,8ced44f6-f569-4f65-9897-1e65bd1693cb,Oncology,michael05@fleming.com,(886)592-3226x025,2021-06-24
+55e8f881-21e2-462f-9e6e-4dd7f937ddd8,Erik,Haynes,Museum/gallery exhibitions officer,23885cf1-2437-44df-97c5-2c14d5cf5f88,Emergency,garrisonjeffrey@bailey-hoover.com,803.765.4145,2017-05-30
+c51ecc4a-6547-4cab-ab38-ee2682baba66,Darrell,Waller,"Editor, magazine features",5ebe9012-0e9b-4e91-a03d-47b4d1903186,Radiology,benjamin96@chandler-edwards.org,316.793.4060x88356,2022-04-13
+fc0274b9-04f0-4f78-a7f1-1b6cae5744af,Elizabeth,Martinez,Hydrologist,c1e12245-0efa-4f5c-84f6-787bdaacdfeb,Cardiology,elizabeth56@phillips.biz,+1-729-994-6804x4369,2024-06-16
+ffcabe3c-4289-4b74-b2ff-c9e2d7ea8870,Scott,Lewis,Public librarian,23885cf1-2437-44df-97c5-2c14d5cf5f88,Emergency,donnacampbell@schultz.com,+1-543-832-0037x9176,2025-05-08
+bfa3dc37-a4ea-4dd2-bf9d-20f616baa873,Reginald,Hernandez,"Accountant, chartered public finance",8ced44f6-f569-4f65-9897-1e65bd1693cb,Oncology,osbornejeffery@holmes.com,927.488.9579x868,2025-01-06
+1100f471-a781-4f2e-9d8f-dde3a0998042,Shannon,Walton,Health and safety inspector,23885cf1-2437-44df-97c5-2c14d5cf5f88,Emergency,rsims@jones-mitchell.com,958-812-2362x31665,2017-12-31
+304c2891-adb7-43e8-99ad-dcf9c6e70ce6,Jamie,Fisher,Television/film/video producer,8d41d360-1931-4dd9-9399-4f7522e1af6e,Dermatology,gateskathy@woods-bender.com,001-766-888-9373x467,2019-10-01
+f3683acb-8738-42ea-8950-12015a8c7e23,Mary,Calhoun,Writer,8ced44f6-f569-4f65-9897-1e65bd1693cb,Oncology,meadowsbrittany@johnson.info,(804)665-3755,2024-02-11
+cc5c297c-5836-48a4-881b-67f3b6b47d2f,Johnny,Miller,Advertising account executive,f2001bae-cba8-4141-a3ce-68118f8e1c7b,Psychiatry,cookemichael@jones.com,530.992.3271,2021-04-20
